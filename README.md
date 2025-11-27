@@ -1,129 +1,142 @@
-# React
+# **Apuntes de Clase – React + TypeScript + Webpack**
 
-React nos permite hacer y reutilizar componentes. 
+---
 
-**Ejemplo:**
+## **React: Componentes**
+
+React permite crear **componentes reutilizables**.
+
+### Ejemplo: Componente `Timer`
+
 ```js
-// Creamos un Componente de React Timer que extiende a React.Component  
 class Timer extends React.Component {
-  
-  // Contructor de timer.
   constructor(props) {
     super(props);
-
-    // Ese objeto state dentro del componente es el estado del componente. En ese objeto vamos a guardar todos los datos que tengamos que preservar durante las distintas re-impresiones (re-rendering) de nuestro componente.
-    this.state = {
-      seconds: 0,
-    };
+    this.state = { seconds: 0 };
   }
 
-  // Funcion tick para aumentar los segundos del state.
   tick() {
     this.setState((state) => ({
       seconds: state.seconds + 1,
     }));
   }
 
-  
-  // Funcion auxiliar para llamar a tick cada 1 segundo.
   componentDidMount() {
     this.interval = setInterval(() => this.tick(), 1000);
   }
 
-  // Funcion para resetear el intervalo.
   componentWillUnmount() {
     clearInterval(this.interval);
   }
 
-  // Render del componente.
   render() {
     return React.createElement("div", null, "Seconds: ", this.state.seconds);
   }
 }
 
-// Buscamos un root en el html
-const root = ReactDOM.createRoot(document.getElementById('timer-example'));
-
-// Hacemos un render del componente dentro del root
+const root = ReactDOM.createRoot(document.getElementById("timer-example"));
 root.render(React.createElement(Timer, null));
 ```
-## Real DOM
 
-- Es la representación real de la estructura de tu página web en el navegador.
-- Cada vez que cambias algo en el Real DOM, el navegador tiene que volver a renderizar toda la página, lo que puede ser lento y poco eficiente.
+---
 
-## Virtual DOM
+## **DOM Real vs Virtual DOM**
 
-- Es una copia ligera del Real DOM que React utiliza para optimizar el rendimiento.
-- Cuando se hacen cambios, React primero actualiza el Virtual DOM. Luego, compara (reconciliación) el Virtual DOM con el Real DOM para ver qué ha cambiado.
-- Solo actualiza las partes del Real DOM que realmente han cambiado, lo que hace que la aplicación sea más rápida y eficiente.
+### **Real DOM**
 
-## Babel
+* Es la estructura **real** del documento en el navegador.
+* Modificarlo es **costoso**: recalcula estilos, layout y vuelve a pintar.
 
-Babel al igual que typeScript transpila el codigo producido, para que pueda correr en la mayoria de los navegadores y en la mayoria de las versiones de los navegadores. 
+### **Virtual DOM**
 
-Al igual que typeScript que tiene un `tsconfig.json`, Babel tambien posee un `babel.config.json` donde se le puede decir que version de compilado, que directorio tomar y donde arrojarlo. 
+* Copia **liviana** del DOM real usada por React.
+* React modifica primero el Virtual DOM.
+* Compara cambios → actualiza **solo lo necesario** en el DOM real.
+* Aporta **rendimiento**.
 
-El procedimiento con el uso de babel es el siguiente:
-```node
-------------                    ------------          ------------
-| index.ts | -TypeScript (tsc)->| index.js | -Babel-> | index.js |
-------------                    ------------          ------------
+---
+
+## **Babel**
+
+* Transpila código moderno a una versión compatible con la mayoría de navegadores.
+* Similar a TypeScript: tiene su config (`babel.config.json`).
+
+### Flujo típico:
+
+```
+index.ts --(tsc)--> index.js --(Babel)--> index.js compatible
 ```
 
-## TypeScript y React
+---
 
-TypeScript logra transpilar de jsx a javaScript normal, de esa manera podes usar tambien el `tsconfig.json`.
-Datos del compiler option:
-- compilerOptions:
-  - target:...,
-  - esModuleInterop: true, //<-- Muy importante
-  - jsx: "react",
-- include: ["src/**/*.ts"]
-Para usar typeScript con reac debemos usar `@types/react` para que pueda leer los tipos. Pero hay un gran problema al trnaspilar con typeScript que hay problemas con los requieres en el navegador.
+## **TypeScript + React**
 
-## Webpack
+* TypeScript puede transpilar JSX.
+* Se usa el `tsconfig.json` para configurar el proceso.
 
-### Introduccion 
+### Configuración típica:
 
-Para estos problemas de requiere es que se invento webpack como lo dice en su pagina:
+* `esModuleInterop: true`
+* `jsx: "react"`
+* `target: ...`
+* `include: ["src/**/*.ts"]`
 
-> “En esencia, webpack es un empaquetador de módulos estáticos para aplicaciones JavaScript modernas. Cuando webpack procesa tu aplicación, crea internamente un gráfico de dependencia a partir de uno o más puntos de entrada y luego combina cada módulo que su proyecto necesita en uno o más paquetes, que son archivos estáticos que podés usar en tu navegador.”
+Debemos instalar los tipos:
+`@types/react` y `@types/react-dom`.
 
-De esta manera webpack permite solucionar el problema con los requiere y mas. Incluso pudiendo hacer imports de imagenes .png incluso css, claro todo esto mediante la utilizacion del pluggin correcto.
-Los pluggins o loaders básicamente le dicen a webpack como procesar distinto tipo de archivos. En nuestro caso además de empaquetar todo con webpack necesitamos hacer la traducción de JSX a javascript asi que vamos a usar webpack en combinación con el loader de typescript.
+Problema: los `require`/`import` no funcionan directo en el navegador → necesitamos **Webpack**.
 
-### Instalacion
+---
 
-```node
+# **Webpack**
+
+## ¿Qué es?
+
+Empaquetador de módulos: une todo el proyecto en un archivo final (`bundle.js`).
+
+### Permite:
+
+* Resolver `import`/`require`
+* Usar TS, JSX, imágenes, CSS
+* Optimizar para producción
+* Estructurar proyecto modular
+
+---
+
+## Instalación básica
+
+```bash
 npm install --save-dev webpack webpack-cli
 ```
 
-Para configurar webpack requerimos de un archivo `webpack.config.js` de esta manera podemos comenzar a hacer cosas. Este siguiente webpack.config es simplemente un ejemplo mas no un template, [mas abajo hay uno template para el uso de webpack con typeScript](#loader-typescript).
+### Ejemplo mínimo
 
 ```js
 const path = require('path');
 
 module.exports = {
-  mode:'development', // o 'production'
+  mode: 'development',
   entry: './src/index.ts',
   output: {
-    path: path.resolve(__dirname, 'dist'),
     filename: 'bundle.js',
+    path: path.resolve(__dirname, 'dist'),
   },
-}
+};
 ```
-### Loader TypeScript
 
-Loader de typeScript primero que nada debemos instalar:
+---
 
-```node
+# **TypeScript Loader (ts-loader)**
+
+## Instalación
+
+```bash
 npm install --save-dev typescript ts-loader
 ```
 
-`tsconfig.ts `recomendado por webpack:
+### `tsconfig.json` recomendado
 
-```js
+```json
 {
   "compilerOptions": {
     "outDir": "./dist/",
@@ -136,7 +149,8 @@ npm install --save-dev typescript ts-loader
   }
 }
 ```
-webpack.config.js recomendado:
+
+### `webpack.config.js` recomendado
 
 ```js
 const path = require('path');
@@ -163,23 +177,39 @@ module.exports = {
 };
 ```
 
-### Transpilado y uso
+---
 
-Luego de la configuraciones codeamos como normalmente lo hariamos y luego traspilamos el codigo, en nuestro caso el
-codigo transpilado pasara a la carpeta dist a un archivo bundler.js eso bundler.js es el que debemos importar en nuestro index.html luego con live-server u otra herramienta levantamos la pagina.
+# **Transpilado y uso**
 
-Tambien podemos agregar al module.exports un campo `watch: true,` que lo que hace es el mismo uso ue nodemon.
+1. Escribís tu código en `src/`.
+2. Webpack transpila + empaqueta.
+3. El archivo final es:
+   **`dist/bundle.js`**
+4. Ese es el script que incluís en `index.html`.
 
-### Cross-env
-
-A webpack se le pueden pasar variables de entorno como por ejemplo "NODE_ENV" la idea es que esta variable lo que indique es si estamos en modo development o production. 
-
-```node
-pnpm add cross-env --save-dev
-```
-En el package.json:
+Opcional:
 
 ```js
+watch: true
+```
+
+(permite recompilar automáticamente)
+
+---
+
+# **Cross-env**
+
+Sirve para definir variables de entorno como `NODE_ENV` (desarrollo / producción).
+
+## Instalación
+
+```bash
+pnpm add cross-env --save-dev
+```
+
+## Scripts
+
+```json
 {
   "scripts": {
     "dev": "cross-env NODE_ENV=development webpack --watch",
@@ -188,15 +218,15 @@ En el package.json:
 }
 ```
 
-De esta manera podriamos usarlo asi:
+## Ejemplo práctico
+
 ```js
 const liveServer = require("live-server");
-const dev = process.env.NODE_ENV == "development";
-if(dev){
+
+if (process.env.NODE_ENV === "development") {
   liveServer.start({
     root: "./",
-    file: "index.html"
+    file: "index.html",
   });
 }
-
 ```
